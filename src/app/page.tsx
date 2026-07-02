@@ -340,17 +340,16 @@ function MLPhaseTimeline({ phases }: { phases: MLPhase[] }) {
       >
         Timeline
       </p>
-      <div style={{ display: 'flex', gap: '8px' }}>
+      <div className='ml-phase-timeline'>
         {phases.map((phase) => (
           <div
             key={phase.label}
+            className='ml-phase-card'
             style={{
-              flex: 1,
               backgroundColor: C.t10,
               borderRadius: '8px',
               padding: '0 0 14px 0',
               overflow: 'hidden',
-              minWidth: 0,
             }}
           >
             <div
