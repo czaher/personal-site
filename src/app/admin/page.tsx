@@ -303,7 +303,7 @@ function ExperienceEntryEditor({
           </div>
 
           <Field label="Tags (comma-separated)">
-            <input style={inputStyle} value={(entry.tags ?? []).join(', ')} onChange={(e) => set({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
+            <input style={inputStyle} value={(entry.tags ?? []).join(', ')} onChange={(e) => set({ tags: e.target.value.split(', ') })} />
           </Field>
 
           <Field label="Summary">
@@ -315,7 +315,7 @@ function ExperienceEntryEditor({
               style={textareaStyle}
               rows={5}
               value={(entry.bullets ?? []).join('\n')}
-              onChange={(e) => set({ bullets: e.target.value.split('\n').filter(Boolean) })}
+              onChange={(e) => set({ bullets: e.target.value.split('\n') })}
             />
           </Field>
 
@@ -377,8 +377,14 @@ function ExperienceEditor({
   async function save() {
     setStatus('saving')
     try {
-      // Mark last entry
-      const stamped = entries.map((e, i) => ({ ...e, isLast: i === entries.length - 1 }))
+      // Mark last entry; normalize list fields (tags/bullets are kept raw while
+      // typing so the cursor behaves, then cleaned up here on save).
+      const stamped = entries.map((e, i) => ({
+        ...e,
+        isLast: i === entries.length - 1,
+        ...(e.tags ? { tags: e.tags.flatMap((t) => t.split(',')).map((t) => t.trim()).filter(Boolean) } : {}),
+        ...(e.bullets ? { bullets: e.bullets.map((b) => b.trim()).filter(Boolean) } : {}),
+      }))
       await onSave(stamped)
       setStatus('saved')
       setTimeout(() => setStatus('idle'), 2000)
@@ -470,7 +476,7 @@ function PhaseEditor({
           style={textareaStyle}
           rows={3}
           value={phase.items.join('\n')}
-          onChange={(e) => set({ items: e.target.value.split('\n').filter(Boolean) })}
+          onChange={(e) => set({ items: e.target.value.split('\n') })}
         />
       </Field>
     </div>
@@ -506,7 +512,13 @@ function MLProjectEditor({
   async function save() {
     setStatus('saving')
     try {
-      await onSave(local)
+      // Clean up list fields kept raw during editing.
+      const cleaned: MLProjectData = {
+        ...local,
+        tags: local.tags.flatMap((t) => t.split(',')).map((t) => t.trim()).filter(Boolean),
+        phases: local.phases.map((p) => ({ ...p, items: p.items.map((i) => i.trim()).filter(Boolean) })),
+      }
+      await onSave(cleaned)
       setStatus('saved')
       setTimeout(() => setStatus('idle'), 2000)
     } catch {
@@ -525,7 +537,7 @@ function MLProjectEditor({
         <textarea style={textareaStyle} rows={3} value={local.description} onChange={(e) => set({ description: e.target.value })} />
       </Field>
       <Field label="Tags (comma-separated)">
-        <input style={inputStyle} value={local.tags.join(', ')} onChange={(e) => set({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
+        <input style={inputStyle} value={local.tags.join(', ')} onChange={(e) => set({ tags: e.target.value.split(', ') })} />
       </Field>
 
       <div style={{ marginTop: 20, marginBottom: 10 }}>
