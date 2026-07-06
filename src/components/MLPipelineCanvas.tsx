@@ -503,17 +503,6 @@ export default function MLPipelineCanvas({
           />
         </ReactFlow>
 
-        {/* Hint (view mode only) */}
-        {!selectedId && !adminMode && (
-          <div style={{
-            position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)',
-            fontSize: 8.5, color: 'var(--c-t30)', fontWeight: 500,
-            pointerEvents: 'none', userSelect: 'none', whiteSpace: 'nowrap',
-          }}>
-            Drag to pan · zoom buttons to zoom · click a node for details
-          </div>
-        )}
-
         {/* Hint (admin mode, nothing selected) */}
         {!selectedId && !selectedEdgeId && adminMode && (
           <div style={{

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Info } from 'lucide-react'
 import { Nav } from '@/components/Nav'
 import MLPipelineCanvas from '@/components/MLPipelineCanvasLoader'
 import { loadContent } from '@/lib/content'
@@ -463,18 +464,44 @@ function MLProjectSection({ mlProject }: { mlProject: MLProjectData }) {
       </div>
       <MLPhaseTimeline phases={mlProject.phases} />
       <div style={{ marginBottom: '8px' }}>
-        <p
+        <div
           style={{
-            fontSize: '9pt',
-            color: C.t30,
-            fontWeight: 500,
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            flexWrap: 'wrap',
             margin: '0 0 12px 0',
           }}
         >
-          Pipeline
-        </p>
+          <p
+            style={{
+              fontSize: '9pt',
+              color: C.t30,
+              fontWeight: 500,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              margin: 0,
+            }}
+          >
+            Pipeline
+          </p>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '3px 9px',
+              borderRadius: '999px',
+              background: C.t10,
+              color: C.t50,
+            }}
+          >
+            <Info size={12} strokeWidth={2} aria-hidden style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: '8.5pt', lineHeight: 1.3 }}>
+              Drag to pan around and click on nodes for more details
+            </span>
+          </span>
+        </div>
         <MLPipelineCanvas />
       </div>
     </div>
