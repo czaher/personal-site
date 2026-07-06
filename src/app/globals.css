@@ -182,9 +182,15 @@ body {
 /* ── Hero image frame ── */
 .hero-frame {
   flex-shrink: 0;
-  width: 340px;
-  height: 360px;
+  width: 380px;
+  height: 380px;
 }
+
+/* Theme-aware hero portrait: blush in light mode, blue in dark mode. */
+.hero-img-light { display: block; }
+.hero-img-dark { display: none; }
+.dark .hero-img-light { display: none; }
+.dark .hero-img-dark { display: block; }
 
 /* ── Sidebar nav ── */
 .sidebar-nav {
