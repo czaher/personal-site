@@ -3,11 +3,10 @@ import { Info } from 'lucide-react'
 import { Nav } from '@/components/Nav'
 import MLPipelineCanvas from '@/components/MLPipelineCanvasLoader'
 import { loadContent } from '@/lib/content'
-import type { MLProjectData, MLPhase, ExperienceEntry } from '@/lib/defaultContent'
+import type { ContentData, MLProjectData, MLPhase, ExperienceEntry } from '@/lib/defaultContent'
 
-// Render on every request so edits saved from the admin panel (to the Railway
-// volume's content.json) show up immediately, rather than being frozen at build time.
-export const dynamic = 'force-dynamic'
+// Content is read from content/content.json at build time; the page is
+// exported as static HTML.
 
 const C = {
   type: 'var(--c-type)',
@@ -413,7 +412,13 @@ function MLPhaseTimeline({ phases }: { phases: MLPhase[] }) {
   )
 }
 
-function MLProjectSection({ mlProject }: { mlProject: MLProjectData }) {
+function MLProjectSection({
+  mlProject,
+  pipeline,
+}: {
+  mlProject: MLProjectData
+  pipeline: ContentData['pipeline']
+}) {
   return (
     <div
       style={{
@@ -502,7 +507,7 @@ function MLProjectSection({ mlProject }: { mlProject: MLProjectData }) {
             </span>
           </span>
         </div>
-        <MLPipelineCanvas />
+        <MLPipelineCanvas pipeline={pipeline} />
       </div>
     </div>
   )
@@ -639,8 +644,12 @@ function getVisual(key: string | undefined): React.ReactNode {
   return undefined
 }
 
-function getExtra(key: string | undefined, mlProject: MLProjectData): React.ReactNode {
-  if (key === 'mlProject') return <MLProjectSection mlProject={mlProject} />
+function getExtra(
+  key: string | undefined,
+  mlProject: MLProjectData,
+  pipeline: ContentData['pipeline']
+): React.ReactNode {
+  if (key === 'mlProject') return <MLProjectSection mlProject={mlProject} pipeline={pipeline} />
   return undefined
 }
 
@@ -648,7 +657,7 @@ function getExtra(key: string | undefined, mlProject: MLProjectData): React.Reac
 
 export default function Home() {
   const content = loadContent()
-  const { hero, experience, mlProject } = content
+  const { hero, experience, mlProject, pipeline } = content
 
   return (
     <div
@@ -741,7 +750,7 @@ export default function Home() {
               {...exp}
               isLast={i === experience.length - 1}
               visual={getVisual(exp.visualKey)}
-              extra={getExtra(exp.extraKey, mlProject)}
+              extra={getExtra(exp.extraKey, mlProject, pipeline)}
             />
           ))}
         </section>
