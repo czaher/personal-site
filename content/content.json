@@ -1,0 +1,871 @@
+{
+  "pipeline": {
+    "training": {
+      "nodes": [
+        {
+          "id": "lbl-t",
+          "type": "sectionLabel",
+          "position": {
+            "x": 0,
+            "y": 18
+          },
+          "data": {
+            "text": "Initial data collection and tagging workflow"
+          },
+          "selectable": false,
+          "draggable": false,
+          "measured": {
+            "width": 224,
+            "height": 12
+          }
+        },
+        {
+          "id": "screenshotter",
+          "type": "pipe",
+          "position": {
+            "x": -24.0168442040422,
+            "y": 45.63330105381051
+          },
+          "data": {
+            "label": "Screenshotter.py",
+            "kind": "script",
+            "detail": "Ingests a collection of RMX page links, crawls each page, takes a screenshot, and adds it to a dataset."
+          },
+          "measured": {
+            "width": 88,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "rmx-1",
+          "type": "pipe",
+          "position": {
+            "x": 140.3932623183831,
+            "y": 52.02395449708543
+          },
+          "data": {
+            "label": "RMX Screens",
+            "kind": "image",
+            "detail": "Product screenshots gathered from Rent Manager Express. Raw input data for annotation and model training — 911 component records in the 2023 audit."
+          },
+          "measured": {
+            "width": 88,
+            "height": 65
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "ls-1",
+          "type": "pipe",
+          "position": {
+            "x": 302.1523617915931,
+            "y": 50.229300233417945
+          },
+          "data": {
+            "label": "Label Studio",
+            "kind": "tool",
+            "detail": "Annotation platform for configuring the labeling interface, importing screenshots, and manually annotating UI component bounding boxes."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "init-tag",
+          "type": "process",
+          "position": {
+            "x": 469.2421627743436,
+            "y": 34.81616149770872
+          },
+          "data": {
+            "label": "Initial Tagging / Data Annotation",
+            "detail": "Human annotators draw bounding boxes around UI components, labelling each across 5 feature types (button, input, tile, etc.)."
+          },
+          "measured": {
+            "width": 100,
+            "height": 100
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "yolov8s",
+          "type": "pipe",
+          "position": {
+            "x": 101.9134315148118,
+            "y": 186.43916170706865
+          },
+          "data": {
+            "label": "yolov8s.pt",
+            "kind": "modelInput",
+            "detail": "The YOLOv8s pre-trained base model weights from Ultralytics. Starting point for fine-tuning on RMX component data."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "train-data-1",
+          "type": "pipe",
+          "position": {
+            "x": 230.2719446555593,
+            "y": 191.33010235029258
+          },
+          "data": {
+            "label": "Training Data",
+            "kind": "taggedImage",
+            "detail": "Annotated screenshot dataset exported from Label Studio, formatted for YOLOv8 training."
+          },
+          "measured": {
+            "width": 88,
+            "height": 65
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "trainer",
+          "type": "pipe",
+          "position": {
+            "x": 165.4016372798309,
+            "y": 313.8804041138715
+          },
+          "data": {
+            "label": "yolo_zip_trainer.py",
+            "kind": "script",
+            "detail": "Reads the Label Studio export zip and runs YOLOv8 model training for a configurable number of epochs."
+          },
+          "measured": {
+            "width": 88,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "model-top",
+          "type": "pipe",
+          "position": {
+            "x": 457.26589654376136,
+            "y": 317.0840554603071
+          },
+          "data": {
+            "label": "best_model.pt",
+            "kind": "model",
+            "detail": "Trained YOLOv8 model weights. Achieved 92% precision on a trained component subset. Used for detection and seeds the reinforcement loop."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "te1",
+          "source": "screenshotter",
+          "target": "rmx-1",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Creates",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "te2",
+          "source": "rmx-1",
+          "target": "ls-1",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Import to",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "te3",
+          "source": "ls-1",
+          "target": "init-tag",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "te5",
+          "source": "init-tag",
+          "target": "train-data-1",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "bottom",
+          "targetHandle": "right-in"
+        },
+        {
+          "id": "te6",
+          "source": "yolov8s",
+          "target": "trainer",
+          "targetHandle": "top-in",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "bottom"
+        },
+        {
+          "id": "te7",
+          "source": "train-data-1",
+          "target": "trainer",
+          "targetHandle": "top-in",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "bottom"
+        },
+        {
+          "id": "te8",
+          "source": "trainer",
+          "sourceHandle": "right",
+          "target": "model-top",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Model Training",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "targetHandle": "left-in"
+        }
+      ]
+    },
+    "reinforcement": {
+      "nodes": [
+        {
+          "id": "rl-box",
+          "type": "groupBox",
+          "position": {
+            "x": 165,
+            "y": 50
+          },
+          "style": {
+            "width": 420,
+            "height": 310
+          },
+          "data": {
+            "label": "Active in Label Studio"
+          },
+          "selectable": false,
+          "draggable": false,
+          "zIndex": -1,
+          "measured": {
+            "width": 420,
+            "height": 310
+          }
+        },
+        {
+          "id": "detector",
+          "type": "pipe",
+          "position": {
+            "x": 22.91280638892634,
+            "y": 0.138477398051716
+          },
+          "data": {
+            "label": "ui_detection_standalone.py",
+            "kind": "script",
+            "detail": "Standalone script that runs the model on a screenshot or folder of screenshots. Allows selecting a confidence threshold and annotation preferences before running detection."
+          },
+          "measured": {
+            "width": 88,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "rmx",
+          "type": "pipe",
+          "position": {
+            "x": 24.030393008499047,
+            "y": 120.27426528624844
+          },
+          "data": {
+            "label": "RMX Screens",
+            "kind": "image",
+            "detail": "New RMX product screenshots to be imported into Label Studio for model-assisted tagging."
+          },
+          "measured": {
+            "width": 88,
+            "height": 65
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "ls",
+          "type": "pipe",
+          "position": {
+            "x": 221.60376476826477,
+            "y": 119.14598541795277
+          },
+          "data": {
+            "label": "Label Studio",
+            "kind": "tool",
+            "detail": "Receives new screenshots and uses the locally-hosted model to pre-annotate them. Human reviewers correct predictions before export."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "model-assist",
+          "type": "process",
+          "position": {
+            "x": 435.4742546295408,
+            "y": 103.77249306224809
+          },
+          "data": {
+            "label": "Model-Assisted Tagging",
+            "detail": "The model pre-populates bounding boxes. Human annotators correct and confirm before exporting the refined training data."
+          },
+          "measured": {
+            "width": 100,
+            "height": 100
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "model-inner",
+          "type": "pipe",
+          "position": {
+            "x": 326.37807057418246,
+            "y": 244.09052544672602
+          },
+          "data": {
+            "label": "best_model.pt",
+            "kind": "model",
+            "detail": "The currently trained model weights loaded inside Label Studio via local_backend.py to enable pre-annotation of new screenshots."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "train-data",
+          "type": "pipe",
+          "position": {
+            "x": 637.2013293333384,
+            "y": 119.34895607549214
+          },
+          "data": {
+            "label": "Training Data",
+            "kind": "taggedImage",
+            "detail": "Expanded training dataset produced by each reinforcement cycle — model-assisted annotations corrected by human reviewers."
+          },
+          "measured": {
+            "width": 88,
+            "height": 65
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "local-backend",
+          "type": "pipe",
+          "position": {
+            "x": 326.8070371709841,
+            "y": 404.5468562781545
+          },
+          "data": {
+            "label": "local_backend.py",
+            "kind": "script",
+            "detail": "Hosts the model locally as a server. Its IP is configured in Label Studio's model settings to enable pre-annotation."
+          },
+          "measured": {
+            "width": 88,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "model-bottom",
+          "type": "pipe",
+          "position": {
+            "x": 474.423254517754,
+            "y": 409.8942681116458
+          },
+          "data": {
+            "label": "best_model.pt",
+            "kind": "model",
+            "detail": "The latest trained model weights, produced by yolo_zip_trainer.py. Passed to local_backend.py to start a new pre-annotation cycle."
+          },
+          "measured": {
+            "width": 88,
+            "height": 69
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "trainer",
+          "type": "pipe",
+          "position": {
+            "x": 637.5673097067776,
+            "y": 269.2841564614221
+          },
+          "data": {
+            "label": "yolo_zip_trainer.py",
+            "kind": "script",
+            "detail": "Re-runs YOLOv8 training with the expanded, corrected dataset. Each cycle improves model precision and recall."
+          },
+          "measured": {
+            "width": 88,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "re1",
+          "source": "rmx",
+          "target": "ls",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Import",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "re2",
+          "source": "ls",
+          "target": "model-assist",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "re3",
+          "source": "model-assist",
+          "target": "train-data",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Export",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "right",
+          "targetHandle": "left-in"
+        },
+        {
+          "id": "re4",
+          "source": "model-inner",
+          "target": "ls",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Pre-annotation",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "left",
+          "targetHandle": "bottom-in"
+        },
+        {
+          "id": "re5",
+          "source": "local-backend",
+          "target": "model-inner",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "#F59E0B",
+            "strokeWidth": 1.5,
+            "strokeDasharray": "5 4"
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "#F59E0B",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Running Locally",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "#F59E0B"
+          },
+          "selected": false,
+          "targetHandle": "bottom-in"
+        },
+        {
+          "id": "re6",
+          "source": "train-data",
+          "target": "trainer",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "bottom",
+          "targetHandle": "top-in"
+        },
+        {
+          "id": "re7",
+          "source": "trainer",
+          "target": "model-bottom",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "label": "Model Training",
+          "labelStyle": {
+            "fontSize": 9,
+            "fill": "var(--c-t50)"
+          },
+          "selected": false,
+          "sourceHandle": "bottom",
+          "targetHandle": "right-in"
+        },
+        {
+          "id": "re8",
+          "source": "model-bottom",
+          "target": "local-backend",
+          "type": "smoothstep",
+          "style": {
+            "stroke": "var(--c-t30)",
+            "strokeWidth": 1.5
+          },
+          "markerEnd": {
+            "type": "arrowclosed",
+            "color": "var(--c-t30)",
+            "width": 12,
+            "height": 12
+          },
+          "selected": false,
+          "sourceHandle": "left",
+          "targetHandle": "right-in"
+        }
+      ]
+    }
+  },
+  "hero": {
+    "greeting": "Hey, I'm Corey",
+    "intro": "I'm currently working as a design systems specialist @ London Computer Systems in Cincinnati, OH."
+  },
+  "experience": [
+    {
+      "id": "lcs",
+      "role": "Design System Specialist",
+      "company": "London Computer Systems",
+      "period": "Apr. 2025 – Present",
+      "logo": "/LCS.svg",
+      "tags": [
+        "Design Systems",
+        "Component Libraries",
+        "Design Tokens",
+        "Figma"
+      ],
+      "summary": "Owning the design system for Rent Manager Express (RMX), LCS's flagship property management platform. My work centers on the libraries designers pull from daily: a pre-made pages library, a component library, and our iconography; plus the governance, tooling, and advocacy that keep them consistent and adopted.",
+      "bullets": [
+        "Conducted a UI audit covering 550+ issues across 182 product features; presented findings and remediation strategy to product leadership.",
+        "Architected and led a full overhaul of the RMX Pre-made Pages library, establishing a scalable component and template ecosystem.",
+        "Built a \"recycling center\" Figma workflow so designers can submit finalized screens for systematic library reuse, reducing redundant work.",
+        "Proposed and now facilitate a Post-Release Design Retrospective process — a structured DS/UX review of every released feature that feeds directly into the Recycling Center workflow.",
+        "Built an ML audit pipeline using YOLOv8 and OmniParser, reaching 92% precision on a trained component subset before the project was scoped down.",
+        "Proposed a team expansion growing the DS team from 2 to 6 specialists across product-facing and engineering-facing tracks."
+      ],
+      "visualKey": "auditBlock",
+      "extraKey": "mlProject",
+      "isLast": false
+    },
+    {
+      "role": "UI Designer · UX Analyst",
+      "company": "London Computer Systems",
+      "period": "Sep. 2023 – Apr. 2025",
+      "logo": "/LCS.svg",
+      "tags": [
+        "UI Design",
+        "UX Research"
+      ],
+      "summary": "Two back-to-back roles at LCS before moving into design systems work. First as a UX Analyst on Rent Manager: designing product experiences from customer research and business requirements, in close collaboration with Business Analysts. Then as UI Designer on qManage, a standalone product outside the core Rent Manager suite.",
+      "bullets": [
+        "Designed product experiences for Rent Manager based on customer research, collaborating closely with Business Analysts and UI teams.",
+        "Conducted exploratory and concept-validation research to surface user pain points and inform feature development.",
+        "Designed UI components and screen flows for qManage, maintaining Figma libraries and contributing to component standardization ahead of a company-wide product restructure."
+      ],
+      "isLast": false
+    },
+    {
+      "id": "supplyhive",
+      "role": "Product Designer",
+      "company": "SupplyHive™",
+      "period": "May 2022 – Mar. 2023",
+      "logo": "/SH.svg",
+      "tags": [
+        "Product Design",
+        "B2B SaaS",
+        "Design Systems",
+        "Agile"
+      ],
+      "summary": "End-to-end product design for a supplier performance management platform. Clients included Fortune 500 companies; stakeholders ranged from C-suite to engineering. The role covered the full stack of product design work alongside active Agile participation with the dev team.",
+      "bullets": [
+        "Owned design from C-suite requirements gathering through high-fidelity mockups and developer handoff.",
+        "Built and maintained an internal design system and component library for visual and functional consistency across the platform.",
+        "Partnered with the sales team to translate client feedback and prospect needs into new features and roadmap priorities.",
+        "Maintained the WordPress landing site and authored email newsletter campaigns for client audiences."
+      ],
+      "visualKey": "clientContext",
+      "isLast": false
+    },
+    {
+      "id": "refract",
+      "role": "Product Development Engineer",
+      "company": "Refract Labs LLC",
+      "period": "Sep. 2020 – Apr. 2022",
+      "logo": "/RL.svg",
+      "logoShape": "rounded",
+      "tags": [
+        "Frontend Development",
+        "Product Design",
+        "Project Management"
+      ],
+      "summary": "Joined as the 4th employee at founding stage, building web applications for startup and enterprise clients. Grew through three distinct roles over two years: frontend developer, then project lead, then product engineer owning design and requirements end-to-end.",
+      "bullets": [
+        "Built web applications for startup and enterprise clients as a founding-stage frontend developer.",
+        "Grew into a project management role leading Scrum ceremonies, sprint planning, and retrospectives across multiple client projects.",
+        "Transitioned into product engineering: owning requirements documentation, user stories, wireframes, and high-fidelity Figma mockups.",
+        "Interfaced directly with clients in prospect calls and project reviews, managing scope alignment and stakeholder expectations."
+      ],
+      "visualKey": "growthArc",
+      "isLast": false
+    },
+    {
+      "id": "uc",
+      "role": "Information Technology Consultant",
+      "company": "UC Lindner College of Business",
+      "period": "Oct. 2019 – Dec. 2020",
+      "logo": "/UC.svg",
+      "isLast": true,
+      "tags": [
+        "IT Support",
+        "Python",
+        "ServiceNow"
+      ],
+      "summary": "L1/L2 IT support for students and faculty at UC's business college. Beyond tickets, wrote Python automation scripts to connect disparate systems and reduce manual work for the team.",
+      "bullets": [
+        "Provided L1/L2 support to students and faculty, managing service request queues in ServiceNow.",
+        "Wrote Python automation scripts to integrate disparate technologies and improve team workflows.",
+        "Managed loaner device fleets, software license inventories, and enterprise network administration."
+      ]
+    }
+  ],
+  "mlProject": {
+    "title": "ML Audit Pipeline",
+    "description": "Built to replace a manual audit process that couldn't scale. A YOLOv8 model trained on annotated RMX screenshots to automatically detect and classify UI components — reaching 92% precision on a trained subset.",
+    "tags": [
+      "YOLOv8",
+      "Label Studio",
+      "OmniParser",
+      "Python"
+    ],
+    "phases": [
+      {
+        "label": "Phase 0",
+        "sub": "Problem identification",
+        "items": [
+          "911 RMX component records, 225 preference records audited",
+          "Same components built 3–5 different ways across the product",
+          "Manual QA at scale was too costly — automation needed"
+        ]
+      },
+      {
+        "label": "Phase 1",
+        "sub": "Aug — Opportunity exploration",
+        "items": [
+          "Scoped a CV solution to automate component detection",
+          "Documented component tokenization guidelines",
+          "Gathered a comprehensive screenshot dataset"
+        ]
+      },
+      {
+        "label": "Phase 2",
+        "sub": "Sept — ML Foundation",
+        "items": [
+          "Annotated screenshots across 5 component types in Label Studio",
+          "Trained YOLOv8; explored Hugging Face, Colab, local hosting",
+          "Integrated OmniParser for richer UI context",
+          "Built POC detection interface"
+        ]
+      },
+      {
+        "label": "Phase 3",
+        "sub": "Oct — Refinement",
+        "items": [
+          "Retrained for improved accuracy across model sizes",
+          "Researched uncertainty calculation for active learning",
+          "Hosted model locally to pre-annotate new screenshots"
+        ]
+      },
+      {
+        "label": "Future",
+        "sub": "Active Learning",
+        "isFuture": true,
+        "items": [
+          "Active learning loop for low-confidence predictions",
+          "Consistency scoring vs. Figma source of truth",
+          "Pipeline UI for running on specific screens"
+        ]
+      }
+    ]
+  }
+}
