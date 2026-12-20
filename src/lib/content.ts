@@ -1,5 +1,6 @@
-// Server-side only: reads/writes content.json from the Railway volume.
-// Do not import this file from client components.
+// Server-side only: reads content/content.json from the repo at build time.
+// The local /admin editor (npm run dev) writes to the same file; commit and
+// push it to publish. Do not import this file from client components.
 
 import fs from 'fs'
 import path from 'path'
@@ -14,7 +15,7 @@ import {
   DEFAULT_ML_PROJECT,
 } from './defaultContent'
 
-const DATA_DIR = process.env.DATA_DIR || '/data'
+const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'content')
 const CONTENT_FILE = path.join(DATA_DIR, 'content.json')
 
 const DEFAULTS: ContentData = {
